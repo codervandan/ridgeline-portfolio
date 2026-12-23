@@ -24,6 +24,17 @@ const portfolio = {
   // Add or remove projects freely. Each demo is optional. Remove “demo” for a text-only case study.
   projects: [
     {
+      title: "Purrfile",
+      category: "Web app",
+      image: "https://purrfile-web.finalpiano5.chatgpt.site/purrfile.png",
+      summary: "A care journal for multi-cat households, with clinic search and shareable vet summaries.",
+      stack: ["React", "TypeScript", "IndexedDB", "Photon"],
+      problem: "Before a vet visit, it can be hard to remember which cat changed foods, when a vaccine was given or where the last report is saved.",
+      solution: "I built a profile for each cat that brings meals, health records and attachments together. Owners can search by US ZIP code and choose which details to share with a clinic.",
+      note: "Choose the sample cats to explore the dashboard. Records stay in your browser until you export or share them.",
+      links: [["Try Purrfile", "https://purrfile-web.finalpiano5.chatgpt.site/"]],
+    },
+    {
       title: "Discord Checkout",
       category: "Client work",
       image: "assets/images/checkout.webp",
@@ -151,3 +162,43 @@ const portfolio = {
     ],
   },
 };
+
+// Upload public screenshots to assets/images, e.g. purrfile-profile.png.
+window.addEventListener("DOMContentLoaded", () => {
+  let files;
+  document.querySelectorAll(".project__open").forEach((button, i) => {
+    const project = portfolio.projects[i];
+    if (!project) return;
+    const prefix = project.image.split("/").pop().split(".")[0] + "-";
+    button.addEventListener("click", () => {
+      const stack = document.querySelector("dialog .stack") || document.querySelector(".stack");
+      if (!stack) return;
+      const gallery = document.createElement("div");
+      stack.after(gallery);
+      function add(src, alt) {
+        const link = document.createElement("a");
+        link.href = src;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        const photo = new Image();
+        photo.alt = alt;
+        photo.style.cssText = "display:block;width:100%;height:auto;border-radius:12px;margin:16px 0";
+        photo.onerror = () => link.remove();
+        photo.src = src;
+        link.append(photo);
+        gallery.append(link);
+      }
+      if (prefix === "purrfile-") add(project.image, "Purrfile cat care journal");
+      files ||= fetch("https://api.github.com/repos/codervandan/ridgeline-portfolio/contents/assets/images", {credentials:"omit"})
+        .then(response => response.ok ? response.json() : []).catch(() => []);
+      files.then(items => {
+        if (!gallery.isConnected || !Array.isArray(items)) return;
+        for (const {name} of items) {
+          if (!name.startsWith(prefix) || !/\.(png|webp|jpe?g)$/i.test(name)) continue;
+          const caption = name.slice(prefix.length).replace(/\.[^.]+$/, "").replace(/[-_]/g, " ");
+          add("assets/images/" + encodeURIComponent(name), project.title + " · " + caption);
+        }
+      });
+    });
+  });
+});
